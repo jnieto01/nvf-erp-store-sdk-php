@@ -157,6 +157,18 @@ function test_checks_the_data_before_sending(): void
     same('{"type":"message","data":{}}', $t->calls[1]['body'], 'data vacío como objeto');
 }
 
+function test_ping(): void
+{
+    [$c, $t] = client([200, 503, 401]);
+    $c->ping();
+    same('{"type":"ping","data":{}}', $t->calls[0]['body'], 'ping');
+    throws(UnavailableException::class, fn () => $c->ping(), 'un solo intento');
+    same(2, count($t->calls), 'sin reintentos');
+    $e = throws(RejectedException::class, fn () => $c->ping(), '401');
+    same(401, $e->status, 'secreto o reloj');
+    check($t->calls[0]['headers']['X-NVF-Event-Id'] !== $t->calls[1]['headers']['X-NVF-Event-Id'], 'id nuevo cada vez');
+}
+
 function test_constructor_guards(): void
 {
     throws(InvalidArgumentException::class, fn () => new Client('ftp://x', SECRET), 'esquema');

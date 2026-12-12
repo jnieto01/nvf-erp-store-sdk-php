@@ -70,6 +70,7 @@ Cómo se comporta el envío:
   - que los montos sean números con punto (un `float` se rechaza: puede perder centavos);
   - un máximo de 500 líneas;
   - un tamaño máximo de 1 MB.
+- `$nvf->ping()` prueba la conexión sin cambiar nada en el ERP: un 200 confirma la dirección, el secreto y el reloj del servidor.
 - Para encolar por fuera (una cola o un cron), usar `new Client(..., maxAttempts: 1)` y reintentar desde la cola con `resend()`.
 
 ## Recibir del ERP

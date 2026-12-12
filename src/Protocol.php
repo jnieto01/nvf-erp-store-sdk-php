@@ -24,6 +24,8 @@ final class Protocol
     public const TYPE_ORDER = 'order';
     public const TYPE_PAYMENT = 'payment';
     public const TYPE_MESSAGE = 'message';
+    /** Prueba de conexión: el ERP la acepta y no hace nada. */
+    public const TYPE_PING = 'ping';
 
     // ERP → tienda (además de order y message)
     public const TYPE_PRODUCT = 'product';

@@ -99,6 +99,19 @@ final class Client
     }
 
     /**
+     * Prueba la conexión: el ERP responde 200 sin cambiar nada si la dirección, el secreto
+     * y el reloj del servidor están bien. Un solo intento, con un id nuevo cada vez.
+     *
+     * @throws RejectedException 401 secreto o reloj, 404 canal
+     * @throws UnavailableException el ERP no respondió
+     */
+    public function ping(): void
+    {
+        $body = Payload::envelope(Protocol::TYPE_PING, []);
+        $this->deliver(EventId::random(), $body, 1);
+    }
+
+    /**
      * Arma el sobre y lo envía. Sin $eventId, el id sale del contenido (EventId::of): el
      * mismo cambio enviado dos veces lleva el mismo id y el ERP lo aplica una vez.
      *
@@ -132,12 +145,13 @@ final class Client
         return Payload::envelope($type, $data);
     }
 
-    private function deliver(string $eventId, string $body): void
+    private function deliver(string $eventId, string $body, ?int $maxAttempts = null): void
     {
         EventId::check($eventId);
+        $maxAttempts ??= $this->maxAttempts;
         $lastStatus = 0;
         $lastError = null;
-        for ($attempt = 1; $attempt <= $this->maxAttempts; $attempt++) {
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
             $timestamp = (string) ($this->clock)();
             $headers = [
                 'Content-Type' => 'application/json',
@@ -160,11 +174,11 @@ final class Client
             } catch (TransportException $e) {
                 $lastError = $e;
             }
-            if ($attempt < $this->maxAttempts) {
+            if ($attempt < $maxAttempts) {
                 ($this->sleep)(2 * $attempt);
             }
         }
-        throw new UnavailableException($eventId, $this->maxAttempts, $lastStatus, $lastError);
+        throw new UnavailableException($eventId, $maxAttempts, $lastStatus, $lastError);
     }
 
     private static function retryable(int $status): bool

@@ -1,0 +1,5 @@
+# Lo que no viaja en el .zip ni en el paquete de Composer
+/tests export-ignore
+/Makefile export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

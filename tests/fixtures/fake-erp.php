@@ -25,3 +25,8 @@ file_put_contents((string) getenv('FAKE_ERP_LOG'), json_encode([
     'userAgent' => $_SERVER['HTTP_USER_AGENT'] ?? '',
 ]) . "\n", FILE_APPEND);
 http_response_code($verified ? (int) ($_GET['answer'] ?? 200) : 401);
+// ?mode=sandbox: responde como el sandbox de integraciones
+if ($verified && ($_GET['mode'] ?? '') === 'sandbox') {
+    header('Content-Type: application/json');
+    echo '{"mode":"sandbox"}';
+}

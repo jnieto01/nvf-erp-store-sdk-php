@@ -57,6 +57,8 @@ function test_both_transports_reach_a_real_http_server(): void
             same($before + 2, count($log()), "$name: dos intentos");
             $bad = throws(RejectedException::class, fn () => (new Client($url, 'otro', $transport, 3, 5, fn () => null))->sendOrder(order()), "$name: secreto equivocado");
             same(401, $bad->status, "$name: 401");
+            same('erp', (new Client($url, 'whsec_test', $transport, 1, 5, fn () => null))->ping(), "$name: ping al ERP");
+            same('sandbox', (new Client($url . '?mode=sandbox', 'whsec_test', $transport, 1, 5, fn () => null))->ping(), "$name: ping al sandbox");
         }
     });
 }

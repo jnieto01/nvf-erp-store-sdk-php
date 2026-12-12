@@ -8,6 +8,7 @@ use NvfErp\StoreSdk\Exception\TransportException;
 use NvfErp\StoreSdk\Exception\UnavailableException;
 use NvfErp\StoreSdk\Protocol;
 use NvfErp\StoreSdk\Signature;
+use NvfErp\StoreSdk\Transport\ReadsResponse;
 use NvfErp\StoreSdk\Transport\Transport;
 
 const HOOK = 'https://erp.example.com/api/erp/public/v1/hooks/webstore/6fe36779-62fa-4976-9fcc-447f5c28ce23';
@@ -160,13 +161,39 @@ function test_checks_the_data_before_sending(): void
 function test_ping(): void
 {
     [$c, $t] = client([200, 503, 401]);
-    $c->ping();
+    same('erp', $c->ping(), 'sin cuerpo: el ERP');
     same('{"type":"ping","data":{}}', $t->calls[0]['body'], 'ping');
     throws(UnavailableException::class, fn () => $c->ping(), 'un solo intento');
     same(2, count($t->calls), 'sin reintentos');
     $e = throws(RejectedException::class, fn () => $c->ping(), '401');
     same(401, $e->status, 'secreto o reloj');
     check($t->calls[0]['headers']['X-NVF-Event-Id'] !== $t->calls[1]['headers']['X-NVF-Event-Id'], 'id nuevo cada vez');
+}
+
+function test_ping_mode(): void
+{
+    $t = new class () implements Transport, ReadsResponse {
+        /** @var list<string> */
+        public array $answers = ['{"mode":"sandbox"}', '', 'no es json'];
+        private string $last = '';
+
+        public function post(string $url, array $headers, string $body, int $timeoutSeconds): int
+        {
+            $this->last = array_shift($this->answers) ?? '';
+            return 200;
+        }
+
+        public function lastResponseBody(): string
+        {
+            return $this->last;
+        }
+    };
+    $c = new Client('https://erp.example/hook', SECRET, $t);
+    same('sandbox', $c->ping(), 'el sandbox lo dice');
+    same('erp', $c->ping(), 'el ERP responde vacío');
+    same('erp', $c->ping(), 'cualquier otra cosa');
+    [$old] = client([200]);
+    same('erp', $old->ping(), 'transporte sin ReadsResponse');
 }
 
 function test_constructor_guards(): void

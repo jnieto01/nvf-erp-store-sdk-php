@@ -7,7 +7,7 @@ Conecta una tienda web propia con NVF ERP, por el canal «Tienda web propia»:
 
 Requisitos: PHP 8.1 o superior y ninguna dependencia. Usa la extensión curl si está instalada y, si no, los streams de PHP.
 
-El protocolo, con cada campo y su JSON de ejemplo, está en la guía para desarrolladores: NVF ERP › Descargas › «Integrá tu tienda web» (`/<país>/downloads/store-integration`).
+El protocolo, con cada campo y su JSON de ejemplo, está en la guía para desarrolladores de la landing de NVF ERP: Integraciones › Tienda web propia (`/<país>/integrations/web-store`). Ahí también está el sandbox de integraciones, para probar sin tocar datos reales.
 
 > Todo corre en el **servidor** de la tienda. El secreto del canal nunca va al navegador: se guarda en una variable de entorno o en la configuración privada del sitio.
 
@@ -20,7 +20,7 @@ La librería se entrega como `.zip` desde Descargas. Hay dos formas de instalarl
 ```json
 {
     "repositories": [{ "type": "artifact", "url": "ruta/a/la/carpeta/del/zip" }],
-    "require": { "nvf-erp/store-sdk": "^0.1" }
+    "require": { "nvf-erp/store-sdk": "^0.2" }
 }
 ```
 
@@ -70,7 +70,7 @@ Cómo se comporta el envío:
   - que los montos sean números con punto (un `float` se rechaza: puede perder centavos);
   - un máximo de 500 líneas;
   - un tamaño máximo de 1 MB.
-- `$nvf->ping()` prueba la conexión sin cambiar nada en el ERP: un 200 confirma la dirección, el secreto y el reloj del servidor.
+- `$nvf->ping()` prueba la conexión sin cambiar nada en el ERP: un 200 confirma la dirección, el secreto y el reloj del servidor. Devuelve `'sandbox'` si respondió el sandbox de integraciones o `'erp'` si respondió NVF ERP (`Protocol::MODE_SANDBOX` y `Protocol::MODE_ERP`). Un transporte propio informa el modo si además implementa `ReadsResponse`.
 - Para encolar por fuera (una cola o un cron), usar `new Client(..., maxAttempts: 1)` y reintentar desde la cola con `resend()`.
 
 ## Recibir del ERP

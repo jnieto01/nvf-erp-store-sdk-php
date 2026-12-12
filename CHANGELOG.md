@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.0 — 2026-12-12
+
+- `Client::ping()` devuelve `'sandbox'` o `'erp'`, según quién respondió.
+- Interfaz opcional `Transport\ReadsResponse` (la implementan los transportes de curl y de streams): guarda el cuerpo de la última respuesta. Un transporte que solo implementa `Transport` sigue funcionando.
+- La guía del protocolo está en Integraciones › Tienda web propia.
+
 ## 0.1.0 — 2026-12-12
 
 - `Client`: envía pedidos, pagos y mensajes firmados (protocolo versión 1), con reintentos ante 408, 429, 5xx o falta de respuesta, el mismo id de evento en cada intento y revisión de los datos antes de enviar.

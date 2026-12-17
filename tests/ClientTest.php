@@ -148,6 +148,12 @@ function test_checks_the_data_before_sending(): void
         throws(InvalidArgumentException::class, fn () => $c->sendOrder($o), $what);
     }
     throws(InvalidArgumentException::class, fn () => $c->sendPayment(['id' => 'p']), 'pago sin estado');
+    // Pago Móvil: VES, el teléfono del pagador y la referencia del banco
+    $pm = ['id' => 'pm', 'status' => 'approved', 'currency' => 'VES', 'amount' => '58.00'];
+    throws(InvalidArgumentException::class, fn () => $c->sendPayment($pm + ['mobile' => '123456']), 'pago móvil no objeto');
+    throws(InvalidArgumentException::class, fn () => $c->sendPayment(['currency' => 'USD'] + $pm + ['mobile' => ['phone' => '04141234567', 'reference' => '123456']]), 'pago móvil en USD');
+    throws(InvalidArgumentException::class, fn () => $c->sendPayment($pm + ['mobile' => ['phone' => '0414', 'reference' => '123456']]), 'pago móvil sin teléfono');
+    throws(InvalidArgumentException::class, fn () => $c->sendPayment($pm + ['mobile' => ['phone' => '04141234567', 'reference' => '12']]), 'pago móvil sin referencia');
     throws(InvalidArgumentException::class, fn () => $c->sendMessage(['conversationId' => 'c', 'id' => 'm', 'body' => ' ']), 'mensaje vacío');
     throws(InvalidArgumentException::class, fn () => $c->send('order', ['big' => str_repeat('x', 1_100_000)]), 'más de 1 MB');
     same(0, count($t->calls), 'nada salió');
@@ -156,6 +162,9 @@ function test_checks_the_data_before_sending(): void
     same(1, count($t->calls), 'un entero está bien');
     $c->send('message', []);
     same('{"type":"message","data":{}}', $t->calls[1]['body'], 'data vacío como objeto');
+    $c->sendPayment($pm + ['mobile' => ['phone' => '0414-123.45.67', 'reference' => '123456']]);
+    same(3, count($t->calls), 'pago móvil válido enviado');
+    same(['phone' => '0414-123.45.67', 'reference' => '123456'], json_decode($t->calls[2]['body'], true)['data']['mobile'], 'con su teléfono y referencia');
 }
 
 function test_ping(): void

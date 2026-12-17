@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.0
+
+- Pago Móvil (Venezuela): `sendPayment` acepta `mobile: { phone, reference }` y lo revisa antes de enviar (moneda VES, teléfono, referencia de 4 a 20 dígitos). El ERP verifica el pago en el banco antes de dar el pedido por pagado.
+- Los avisos `order` del ERP pueden traer `payment: 'paid'` cuando el banco confirmó el pago.
+
 ## 0.2.0 — 2026-12-12
 
 - `Client::ping()` devuelve `'sandbox'` o `'erp'`, según quién respondió.

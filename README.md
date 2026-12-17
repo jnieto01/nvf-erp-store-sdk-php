@@ -73,6 +73,25 @@ Cómo se comporta el envío:
 - `$nvf->ping()` prueba la conexión sin cambiar nada en el ERP: un 200 confirma la dirección, el secreto y el reloj del servidor. Devuelve `'sandbox'` si respondió el sandbox de integraciones o `'erp'` si respondió NVF ERP (`Protocol::MODE_SANDBOX` y `Protocol::MODE_ERP`). Un transporte propio informa el modo si además implementa `ReadsResponse`.
 - Para encolar por fuera (una cola o un cron), usar `new Client(..., maxAttempts: 1)` y reintentar desde la cola con `resend()`.
 
+## Pago Móvil (Venezuela)
+
+Si el cliente paga con Pago Móvil desde la app de su banco, la tienda informa el teléfono desde el que pagó y la referencia. El ERP busca ese pago en el banco de la empresa (Mercantil conectado en Medios de pago) y recién entonces da el pedido por pagado. La tienda nunca pide ni envía la clave del cliente.
+
+```php
+$nvf->sendPayment([
+    'id' => 'pm-1001',
+    'orderId' => '1001',
+    'status' => 'approved',
+    'currency' => 'VES',
+    'amount' => '580.00',
+    'mobile' => ['phone' => '0414-123.45.67', 'reference' => '123456'], // entera o sus últimos dígitos
+]);
+```
+
+- El pedido queda «pendiente» hasta que el banco confirma el pago. Si el banco no lo muestra en 30 minutos, en Ventas › Pagos aparece «Sin confirmar».
+- Una referencia confirma un solo pago, en la tienda o en una caja. Si la misma referencia se repite para otro pedido, ese pedido no se da por pagado.
+- Cuando el banco lo confirma, el ERP avisa a la tienda con un `order` que trae `'payment' => 'paid'`.
+
 ## Recibir del ERP
 
 En el canal, «Dirección de la tienda para recibir cambios» = `https://<tu tienda>/nvf/push`.
